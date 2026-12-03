@@ -5,7 +5,7 @@ from church_site.admin_sites import CONTENT_GROUP, MEMBERS_GROUP
 
 CONTENT_MODELS = [
     'heroslide', 'sermonseries', 'sermon', 'ministry',
-    'servicetime', 'event', 'aboutpage', 'aboutvalue', 'pendeta',
+    'servicetime', 'kalenderkegiatan', 'aboutpage', 'aboutvalue', 'pendeta',
     'wartajemaat', 'album', 'photo', 'contactmessage',
 ]
 

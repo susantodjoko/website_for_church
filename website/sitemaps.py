@@ -22,7 +22,7 @@ class StaticPageSitemap(SiteSitemap):
 
     def items(self):
         return [
-            'home', 'sermon_list', 'warta_list', 'bacaan', 'event_list', 'gallery',
+            'home', 'sermon_list', 'warta_list', 'bacaan', 'kalender', 'gallery',
             'ministry_list', 'series_list', 'visit', 'about', 'giving', 'contact',
         ]
 

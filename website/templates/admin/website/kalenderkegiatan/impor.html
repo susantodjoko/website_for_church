@@ -1,0 +1,98 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .impor-help { max-width: 760px; line-height: 1.6; }
+  .impor-help ol { padding-left: 1.2rem; }
+  .impor-summary { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: 1rem; margin: 1rem 0; }
+  .impor-table { width: 100%; }
+  .impor-table td { vertical-align: top; }
+  .impor-table ul { margin: 0; padding-left: 1.1rem; }
+  .impor-table .row-error td { background: #fdecea; }
+  .impor-table .row-exists td { color: var(--body-quiet-color); }
+  .impor-msg-error { color: #ba2121; font-weight: 600; }
+  .impor-msg-warning { color: #8a5a00; }
+  .swatch { display: inline-block; width: .8em; height: .8em; border: 1px solid #999; border-radius: 2px; vertical-align: -1px; margin-right: .3em; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; Impor
+</div>
+{% endblock %}
+
+{% block content %}
+<h1>Impor Kalender Kegiatan</h1>
+
+{% if form %}
+<div class="impor-help">
+  <ol>
+    <li><a href="{{ template_url }}"><strong>Unduh template Excel</strong></a>. Isinya contoh dan petunjuk pengisian.</li>
+    <li>Salin tabel kalender ke template itu: satu baris per tanggal. Kolom <em>Keterangan</em> boleh berisi beberapa baris (Alt+Enter).</li>
+    <li>Unggah filenya di bawah. Anda akan melihat pratinjau dulu; belum ada yang disimpan.</li>
+  </ol>
+</div>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <fieldset class="module aligned">
+    {% for field in form %}
+    <div class="form-row{% if field.errors %} errors{% endif %}">
+      {{ field.errors }}
+      <div class="flex-container">{{ field.label_tag }} {{ field }}</div>
+      {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </fieldset>
+  <div class="submit-row"><input type="submit" class="default" value="Lihat pratinjau"></div>
+</form>
+
+{% else %}
+<div class="impor-summary">
+  <span>✅ Siap disimpan: <strong>{{ n_ok }}</strong></span>
+  {% if n_warning %}<span>⚠️ Perlu dicek: <strong>{{ n_warning }}</strong></span>{% endif %}
+  {% if n_exists %}<span>⏭ Sudah ada (dilewati): <strong>{{ n_exists }}</strong></span>{% endif %}
+  {% if n_error %}<span>❌ Tidak bisa dibaca: <strong>{{ n_error }}</strong></span>{% endif %}
+</div>
+<p>Periksa baris bertanda ⚠️. Bila perlu, perbaiki di Excel lalu unggah ulang, atau simpan dulu lalu ubah satu per satu.</p>
+
+<div class="results">
+<table class="impor-table">
+  <thead>
+    <tr><th>Baris</th><th>Tanggal</th><th>Kegiatan &amp; keterangan</th><th>Kategori</th><th>Warna</th><th>Catatan</th></tr>
+  </thead>
+  <tbody>
+  {% for p in parsed %}
+    <tr class="{% if p.errors %}row-error{% elif p.exists %}row-exists{% endif %}">
+      <td>{{ p.line }}</td>
+      <td>{% if p.data.tanggal %}{{ p.data.tanggal|date:"D, j M Y" }}{% if p.data.waktu %}<br>{{ p.data.waktu|time:"H.i" }}{% endif %}{% endif %}</td>
+      <td>
+        <strong>{{ p.data.judul }}</strong>
+        {% if p.data.keterangan %}<ul>{% for line in p.data.keterangan.splitlines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+        {% if p.data.ada_sakramen %}<div>🍷 Sakramen Perjamuan</div>{% endif %}
+      </td>
+      <td>{{ p.kategori_label }}</td>
+      <td>{{ p.warna_label }}</td>
+      <td>
+        {% for e in p.errors %}<div class="impor-msg-error">❌ {{ e }}</div>{% endfor %}
+        {% if p.exists %}<div>⏭ Sudah ada di website</div>{% endif %}
+        {% for w in p.warnings %}<div class="impor-msg-warning">⚠️ {{ w }}</div>{% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<form method="post" style="margin-top: 1.5rem;">
+  {% csrf_token %}
+  <input type="hidden" name="step" value="simpan">
+  <div class="submit-row">
+    {% if n_ok %}<input type="submit" class="default" value="Simpan {{ n_ok }} kegiatan">{% endif %}
+    <a href="{{ request.path }}" class="button cancel-link">Unggah file lain</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

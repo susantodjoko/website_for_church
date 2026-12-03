@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 
 app_name = 'website'
@@ -7,7 +8,9 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('sermons/', views.sermon_list, name='sermon_list'),
     path('sermons/<slug:slug>/', views.sermon_detail, name='sermon_detail'),
-    path('events/', views.event_list, name='event_list'),
+    path('kalender/', views.kalender, name='kalender'),
+    # The old events page was replaced by the calendar; keep old links and search results working
+    path('events/', RedirectView.as_view(pattern_name='website:kalender', permanent=True)),
     path('ministries/', views.ministry_list, name='ministry_list'),
     path('ministries/<int:pk>/', views.ministry_detail, name='ministry_detail'),
     path('about/', views.about, name='about'),

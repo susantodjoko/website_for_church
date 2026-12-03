@@ -1,0 +1,30 @@
+{% load safe_html %}<article class="kal-card{% if e.warna_liturgi == 'putih' %} kal-card--putih{% endif %}" style="--kal-bar: {{ e.bar }};" id="k{{ e.pk }}">
+  <div class="kal-card__date">
+    <small>{{ e.hari }}</small>
+    <b>{{ e.tanggal.day }}</b>
+    <small>{{ e.bulan_pendek }}</small>
+  </div>
+  <div class="kal-card__body">
+    <h3 class="kal-card__title">{{ e.judul }}</h3>
+    {% if e.waktu or e.tempat %}
+    <p class="kal-card__meta">
+      {% if e.waktu %}Pukul {{ e.waktu|time:"H.i" }} WIB{% endif %}{% if e.waktu and e.tempat %} &middot; {% endif %}
+      {% if e.tempat %}<a href="https://maps.google.com/?q={{ e.tempat|urlencode }}" target="_blank" rel="noopener">{{ e.tempat }}</a>{% endif %}
+    </p>
+    {% endif %}
+    {% if e.poin %}<ul class="kal-card__points">{% for p in e.poin %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+    {% if e.gambar %}<img src="{{ e.gambar.url }}" alt="Poster {{ e.judul }}" class="kal-card__img" loading="lazy">{% endif %}
+    {% if e.deskripsi %}<div class="kal-card__desc rich-content">{{ e.deskripsi|clean_html }}</div>{% endif %}
+    <div class="kal-tags">
+      {% if e.warna_liturgi %}<span class="kal-tag"><span class="kal-swatch" style="background: {{ e.bar }};"></span>{{ e.get_warna_liturgi_display }}</span>{% endif %}
+      {% if e.kategori != 'minggu' %}<span class="kal-tag kal-tag--{{ e.kategori }}">{{ e.get_kategori_display }}</span>{% endif %}
+      {% if e.ada_sakramen %}<span class="kal-tag kal-tag--sakramen">Sakramen Perjamuan</span>{% endif %}
+    </div>
+    {% if e.tautan_pendaftaran or e.published_reports %}
+    <div class="kal-card__actions">
+      {% if e.tautan_pendaftaran %}<a href="{{ e.tautan_pendaftaran }}" class="btn btn--primary" target="_blank" rel="noopener">Daftar</a>{% endif %}
+      {% for r in e.published_reports %}<a href="{% url 'website:warta_detail' r.slug %}" class="btn btn--outline">Baca laporan &rarr;</a>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</article>

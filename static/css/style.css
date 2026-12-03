@@ -986,3 +986,108 @@ ul { list-style: none; }
 /* Hero and the "Bacaan Hari Ini" strip share the first screen */
 .home-intro { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
 .home-intro .hero { height: auto; min-height: 480px; flex: 1 0 auto; }
+
+/* ===========================
+   KALENDER KEGIATAN
+   =========================== */
+.kal-section { padding-top: var(--space-lg); }
+.kal-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-sm); }
+.kal-years { display: flex; gap: 0.4rem; }
+.kal-views { display: inline-flex; border: 1px solid var(--color-border); border-radius: 999px; padding: 3px; background: var(--color-light); margin-left: auto; }
+.kal-views a { padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.9rem; font-weight: 500; color: var(--color-text-muted); }
+.kal-views a[aria-current="true"] { background: var(--color-primary); color: var(--color-white); }
+.kal-notice { background: var(--color-light); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: var(--space-sm); }
+.kal-notice a, .kal-rutin a, .kal-today-link, .kal-group a { color: var(--color-primary); font-weight: 600; }
+
+.kal-ribbon { margin-bottom: var(--space-md); }
+.kal-ribbon__weeks, .kal-ribbon__months { display: grid; gap: 2px; }
+.kal-seg { display: block; height: 44px; border-radius: 3px; border: 1px solid transparent; position: relative; }
+.kal-seg--outline { border-color: var(--color-border); }
+.kal-seg:hover { transform: translateY(-2px); transition: transform var(--transition); }
+.kal-seg[aria-current="true"] { outline: 3px solid var(--color-primary); outline-offset: 2px; z-index: 1; }
+.kal-seg--today::after { content: ""; position: absolute; left: 50%; top: -8px; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--color-dark); }
+.kal-seg i, .kal-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--color-primary); }
+.kal-seg i { position: absolute; left: 50%; bottom: -10px; margin-left: -3px; }
+.kal-ribbon__months { margin-top: 14px; font-size: 0.75rem; color: var(--color-text-muted); }
+.kal-ribbon__months span { white-space: nowrap; }
+.kal-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-top: 0.6rem; font-size: 0.8rem; color: var(--color-text-muted); }
+.kal-legend > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.kal-swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.18); vertical-align: -0.05em; margin-right: 0.3em; }
+
+.kal-layout { display: grid; gap: var(--space-md); }
+@media (min-width: 900px) {
+  .kal-layout { grid-template-columns: 300px minmax(0, 1fr); }
+  .kal-side { position: sticky; top: calc(var(--nav-height) + 12px); align-self: start; }
+  .kal-months { display: none; }
+}
+.kal-side { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
+.kal-main { min-width: 0; }
+.kal-box { background: var(--color-light); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0.9rem; }
+.kal-box__label { font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.5rem; }
+.kal-cal__nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+.kal-cal__nav strong { font-family: var(--font-serif); font-size: 1.15rem; }
+.kal-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-white); font-size: 1.2rem; color: var(--color-text); }
+.kal-cal__dow, .kal-cal__row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.kal-cal__dow { font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 0.2rem; }
+.kal-cal__dow span:first-child { color: var(--color-primary-dark); font-weight: 600; }
+.kal-cal__row { border-radius: var(--radius-sm); padding: 2px 0; color: var(--color-text); }
+.kal-cal__row:hover { background: var(--color-white); }
+.kal-cal__row[aria-current="true"] { background: var(--color-primary); color: var(--color-white); }
+.kal-cal__day { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 34px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.kal-cal__day--out { opacity: 0.45; }
+.kal-cal__day--today { font-weight: 800; text-decoration: underline; }
+.kal-cal__day i { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; border: 1px solid rgba(0, 0, 0, 0.15); }
+.kal-cal__day i.kal-cal__nodot { visibility: hidden; }
+.kal-today-link { display: inline-block; margin-top: 0.5rem; font-size: 0.85rem; }
+@media (max-width: 899px) { .kal-cal { display: none; } }
+
+.kal-filters, .kal-months, .kal-weeks { display: flex; gap: 0.4rem; }
+.kal-filters { flex-wrap: wrap; }
+.kal-months, .kal-weeks { overflow-x: auto; padding-bottom: 0.4rem; margin-bottom: 0.4rem; scrollbar-width: thin; }
+.kal-chip { flex: none; border: 1px solid var(--color-border); background: var(--color-white); border-radius: 999px; padding: 0.35rem 0.8rem; font-size: 0.85rem; color: var(--color-text); }
+.kal-chip[aria-current="true"] { background: var(--color-dark); border-color: var(--color-dark); color: var(--color-white); }
+.kal-week-chip { flex: none; display: flex; flex-direction: column; border: 1px solid var(--color-border); background: var(--color-white); border-radius: var(--radius-sm); padding: 0.35rem 0.8rem 0.45rem; line-height: 1.3; color: var(--color-text); max-width: 11rem; }
+.kal-week-chip b { font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; }
+.kal-week-chip small { font-size: 0.75rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kal-week-chip[aria-current="true"] { background: var(--color-dark); border-color: var(--color-dark); color: var(--color-white); }
+.kal-week-chip[aria-current="true"] small { color: var(--color-light); }
+
+.kal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-xs); margin: var(--space-sm) 0 0.3rem; }
+.kal-head__note { font-size: 0.8rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.1rem; }
+.kal-head__title { font-family: var(--font-serif); font-size: clamp(1.3rem, 2.6vw, 1.6rem); line-height: 1.25; }
+.kal-season { display: inline-block; margin-top: 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--color-accent); background: rgba(122, 140, 106, 0.14); padding: 0.15rem 0.7rem; border-radius: 999px; }
+.kal-step { display: flex; gap: 0.4rem; }
+.kal-step a { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.4rem 0.75rem; font-size: 0.9rem; color: var(--color-text); background: var(--color-white); white-space: nowrap; }
+.kal-rutin { font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: var(--space-sm); }
+
+.kal-card { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 0.9rem; padding: 0.9rem 1rem 0.9rem 0; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-white); margin-bottom: 0.6rem; position: relative; overflow: hidden; }
+.kal-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--kal-bar); }
+.kal-card--putih::before { box-shadow: inset 0 0 0 1px var(--color-border); }
+.kal-card__date { text-align: center; padding-left: 10px; }
+.kal-card__date small { display: block; font-size: 0.75rem; color: var(--color-text-muted); }
+.kal-card__date b { display: block; font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.1; }
+.kal-card__title { font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.3; margin-bottom: 0.2rem; }
+.kal-card__meta { font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 0.2rem; }
+.kal-card__meta a { color: var(--color-primary); }
+.kal-card__points { margin: 0.25rem 0 0.5rem; padding-left: 1.1rem; font-size: 0.95rem; list-style: disc; }
+.kal-card__points li { margin: 0.1rem 0; }
+.kal-card__img { max-width: 360px; width: 100%; border-radius: var(--radius-sm); margin: 0.4rem 0; }
+.kal-card__desc { font-size: 0.95rem; margin-bottom: 0.5rem; }
+.kal-card__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.kal-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.kal-tag { font-size: 0.75rem; font-weight: 500; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--color-light); display: inline-flex; align-items: center; }
+.kal-tag--sakramen { background: rgba(184, 112, 74, 0.16); color: var(--color-primary-dark); }
+.kal-tag--persidangan { background: rgba(201, 154, 46, 0.22); }
+.kal-empty { border: 1px dashed var(--color-border); border-radius: var(--radius-md); padding: 1rem; color: var(--color-text-muted); }
+.kal-empty--small { padding: 0.6rem 1rem; font-size: 0.9rem; margin-bottom: 0.4rem; }
+.kal-group { font-size: 0.95rem; color: var(--color-text-muted); margin: var(--space-sm) 0 0.5rem; }
+.kal-group--month { font-family: var(--font-serif); font-size: 1.3rem; color: var(--color-text); border-bottom: 1px solid var(--color-border); padding-bottom: 0.3rem; margin-top: var(--space-md); }
+
+@media (max-width: 600px) {
+  .kal-section { padding-top: var(--space-md); }
+  .kal-seg { height: 34px; }
+  .kal-ribbon__months span:nth-child(even) { visibility: hidden; }
+  .kal-views { margin-left: 0; }
+  .kal-card { grid-template-columns: 50px minmax(0, 1fr); gap: 0.6rem; }
+  .kal-card__date b { font-size: 1.45rem; }
+}

@@ -147,6 +147,99 @@ class Event(models.Model):
         shrink_image(self.image)
 
 
+class KalenderKegiatan(models.Model):
+    """One date on the church's yearly activity calendar (Kalender Kegiatan).
+
+    Replaces Event on the public site. Most entries are just a date, a title and a
+    few notes; special events can also carry a time, place, poster and sign-up link.
+    """
+    KATEGORI_CHOICES = [
+        ('minggu', 'Ibadah Minggu'),
+        ('hari_raya', 'Hari raya & ibadah khusus'),
+        ('persidangan', 'Persidangan Majelis'),
+        ('lainnya', 'Kegiatan lain'),
+    ]
+    WARNA_CHOICES = [
+        ('putih', 'Putih'),
+        ('hijau', 'Hijau'),
+        ('ungu_tua', 'Ungu Tua'),
+        ('ungu_muda', 'Ungu muda'),
+        ('merah', 'Merah'),
+        ('merah_muda', 'Merah muda'),
+        ('hitam', 'Hitam'),
+        ('hitam_ungu', 'Hitam / Ungu Tua'),
+    ]
+
+    tanggal = models.DateField(db_index=True)
+    judul = models.CharField(
+        'Kegiatan', max_length=200,
+        help_text='Mis. "Minggu II setelah Epifani" atau "Persidangan Majelis Gereja".',
+    )
+    keterangan = models.TextField(
+        blank=True,
+        help_text='Satu baris = satu poin. Mis. "Pelayanan Sakramen Perjamuan di Induk & Pepanthan (I)".',
+    )
+    kategori = models.CharField(max_length=20, choices=KATEGORI_CHOICES, default='lainnya', db_index=True)
+    warna_liturgi = models.CharField(max_length=20, choices=WARNA_CHOICES, blank=True)
+    ada_sakramen = models.BooleanField(
+        'Ada Sakramen Perjamuan', default=False,
+        help_text='Centang bila pada tanggal ini ada Pelayanan Sakramen Perjamuan.',
+    )
+    waktu = models.TimeField(null=True, blank=True, help_text='Opsional, untuk kegiatan khusus.')
+    tempat = models.CharField(max_length=200, blank=True, help_text='Opsional, untuk kegiatan khusus.')
+    gambar = models.ImageField(
+        'Poster / gambar', upload_to='kalender/', blank=True,
+        help_text='Opsional. Otomatis diperkecil ke lebar 1200px.',
+    )
+    deskripsi = models.TextField(blank=True, help_text='Opsional. Penjelasan lengkap kegiatan khusus.')
+    tautan_pendaftaran = models.URLField('Link pendaftaran', blank=True)
+    is_published = models.BooleanField('Tampilkan di website', default=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        ordering = ['tanggal', 'waktu', 'id']
+        verbose_name = 'Kalender Kegiatan'
+        verbose_name_plural = 'Kalender Kegiatan'
+
+    def __str__(self):
+        return f'{self.tanggal:%d-%m-%Y} {self.judul}'
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        shrink_image(self.gambar)
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return f"{reverse('website:kalender')}?minggu={self.tanggal.isoformat()}"
+
+    # Indonesian names (the site's LANGUAGE_CODE is en-us, so |date would print English)
+    @property
+    def hari(self):
+        from .kalender import HARI
+        return HARI[self.tanggal.weekday()]
+
+    @property
+    def bulan_pendek(self):
+        from .kalender import BULAN
+        return BULAN[self.tanggal.month - 1][:3]
+
+    @property
+    def tanggal_lengkap(self):
+        from .kalender import tanggal_label
+        return f'{self.hari}, {tanggal_label(self.tanggal)}'
+
+    @property
+    def poin(self):
+        """Keterangan as a list of bullet points, one per non-empty line."""
+        return [line.strip() for line in self.keterangan.splitlines() if line.strip()]
+
+    @property
+    def is_khusus(self):
+        """A special event: it has details beyond date, title and notes."""
+        return bool(self.waktu or self.tempat or self.gambar or self.deskripsi or self.tautan_pendaftaran)
+
+
 class AboutPage(models.Model):
     mission_statement = models.TextField()
 
@@ -215,10 +308,10 @@ class WartaJemaat(models.Model):
         help_text='Opsional. Tempel link video YouTube (mis. https://www.youtube.com/watch?v=...). Video akan tampil di halaman.',
     )
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='warta', db_index=True)
-    event = models.ForeignKey(
-        Event, null=True, blank=True, on_delete=models.SET_NULL,
-        related_name='reports', verbose_name='Kegiatan terkait',
-        help_text='Untuk Berita: kegiatan yang diliput. Muncul sebagai "Baca Laporan" di halaman Kegiatan.',
+    kegiatan = models.ForeignKey(
+        KalenderKegiatan, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='laporan', verbose_name='Kegiatan terkait',
+        help_text='Untuk Berita: kegiatan yang diliput. Muncul sebagai "Baca laporan" di Kalender Kegiatan.',
     )
     album = models.ForeignKey(
         'Album', null=True, blank=True, on_delete=models.SET_NULL,

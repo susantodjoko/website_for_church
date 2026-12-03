@@ -1,6 +1,6 @@
 from django.test import TestCase, override_settings
 from datetime import date, timedelta
-from .models import HeroSlide, Sermon, SermonSeries, Ministry, ServiceTime, Event, AboutPage, WartaJemaat, Album, Topic
+from .models import HeroSlide, Sermon, SermonSeries, Ministry, ServiceTime, Event, AboutPage, WartaJemaat, Album, Topic, KalenderKegiatan
 
 
 class HeroSlideModelTest(TestCase):
@@ -301,22 +301,21 @@ class AboutContactCTATest(TestCase):
         self.assertContains(response, 'Hubungi Kami')
 
 
-class EventsMapsLinkTest(TestCase):
-    def test_event_location_is_maps_link(self):
-        Event.objects.create(
-            title='Kebaktian Natal', date=date.today() + timedelta(days=30),
-            time='09:00', location='Gedung GKJ Salatiga',
-            description='Ibadah natal bersama.'
+class KalenderPlaceMapsLinkTest(TestCase):
+    def test_kegiatan_place_is_maps_link(self):
+        k = KalenderKegiatan.objects.create(
+            tanggal=date(2027, 12, 25), judul='Kebaktian Natal', kategori='hari_raya',
+            tempat='Gedung GKJ Salatiga',
         )
-        response = self.client.get(reverse('website:event_list'))
+        response = self.client.get(k.get_absolute_url())
         self.assertContains(response, 'maps.google.com')
         self.assertContains(response, 'Gedung GKJ Salatiga')
 
 
 class EmptyStateTest(TestCase):
-    def test_events_empty_state_has_contact_link(self):
-        response = self.client.get(reverse('website:event_list'))
-        self.assertContains(response, 'Hubungi Kami')
+    def test_kalender_empty_week(self):
+        response = self.client.get(reverse('website:kalender') + '?minggu=2027-01-17')
+        self.assertContains(response, 'Tidak ada kegiatan khusus minggu ini')
 
     def test_sermons_empty_state_has_back_link(self):
         faith = Topic.objects.create(name='Faith')
@@ -364,31 +363,35 @@ class ParagraphsFilterTest(TestCase):
 class BeritaAndPastEventsTest(TestCase):
     def setUp(self):
         today = date.today()
-        self.past = Event.objects.create(
-            title='Bazar Lalu', date=today - timedelta(days=10), time='09:00',
-            location='Gedung', description='x'
+        self.past = KalenderKegiatan.objects.create(
+            tanggal=today - timedelta(days=10), judul='Bazar Lalu', tempat='Gedung',
         )
-        self.future = Event.objects.create(
-            title='Retret Nanti', date=today + timedelta(days=10), time='09:00',
-            location='Gedung', description='x'
+        self.future = KalenderKegiatan.objects.create(
+            tanggal=today + timedelta(days=10), judul='Retret Nanti', tempat='Gedung',
         )
+        # update() skips save(), which would try to resize a poster file that doesn't exist
+        KalenderKegiatan.objects.filter(pk=self.future.pk).update(gambar='kalender/poster.jpg')
+        KalenderKegiatan.objects.create(tanggal=today + timedelta(days=11), judul='Tanpa Poster')
 
-    def test_home_shows_only_upcoming_events(self):
+    def test_home_shows_only_upcoming_events_with_a_poster(self):
         response = self.client.get(reverse('website:home'))
         self.assertEqual(list(response.context['upcoming_events']), [self.future])
 
-    def test_events_page_splits_upcoming_and_past(self):
-        response = self.client.get(reverse('website:event_list'))
-        self.assertEqual(list(response.context['events']), [self.future])
-        self.assertEqual(list(response.context['past_events']), [self.past])
-
-    def test_past_event_links_to_its_report(self):
+    def test_past_kegiatan_links_to_its_report(self):
         report = WartaJemaat.objects.create(
-            title='Laporan Bazar', date=date.today(), category='berita', event=self.past
+            title='Laporan Bazar', date=date.today(), category='berita', kegiatan=self.past
         )
-        response = self.client.get(reverse('website:event_list'))
+        response = self.client.get(self.past.get_absolute_url())
         self.assertContains(response, reverse('website:warta_detail', args=[report.slug]))
-        self.assertContains(response, 'Baca Laporan')
+        self.assertContains(response, 'Baca laporan')
+
+    def test_report_links_back_to_the_calendar(self):
+        report = WartaJemaat.objects.create(
+            title='Laporan Bazar', date=date.today(), category='berita', kegiatan=self.past
+        )
+        response = self.client.get(reverse('website:warta_detail', args=[report.slug]))
+        self.assertContains(response, 'Bazar Lalu')
+        self.assertContains(response, self.past.get_absolute_url())
 
     def test_home_feed_shows_only_berita(self):
         WartaJemaat.objects.create(title='Cerita Bazar', date=date.today(), category='berita')
@@ -400,7 +403,7 @@ class BeritaAndPastEventsTest(TestCase):
     def test_report_page_links_to_album(self):
         album = Album.objects.create(title='Foto Bazar', date=date.today(), cover_image='')
         report = WartaJemaat.objects.create(
-            title='Laporan', date=date.today(), category='berita', event=self.past, album=album
+            title='Laporan', date=date.today(), category='berita', kegiatan=self.past, album=album
         )
         response = self.client.get(reverse('website:warta_detail', args=[report.slug]))
         self.assertContains(response, 'Lihat Galeri Foto')
@@ -685,9 +688,9 @@ class PreviewPlainTextTest(TestCase):
         )
         self._assert_clean(self.client.get(reverse('website:sermon_list')))
 
-    def test_event_list_preview(self):
-        Event.objects.create(
-            title='Acara Bersih', date=date.today() + timedelta(days=3), time='08:00',
-            location='Gereja', description=self.RICH,
+    def test_home_upcoming_kegiatan_preview(self):
+        k = KalenderKegiatan.objects.create(
+            tanggal=date.today() + timedelta(days=3), judul='Acara Bersih', deskripsi=self.RICH,
         )
-        self._assert_clean(self.client.get(reverse('website:event_list')))
+        KalenderKegiatan.objects.filter(pk=k.pk).update(gambar='kalender/poster.jpg')
+        self._assert_clean(self.client.get(reverse('website:home')))

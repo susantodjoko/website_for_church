@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load safe_html %}
+{% block title %}Kalender Kegiatan {{ year }} — GKJ Salatiga{% endblock %}
+{% block meta_description %}Kalender kegiatan GKJ Salatiga {{ year }}: ibadah Minggu dan warna liturgi, hari raya, Sakramen Perjamuan, persidangan Majelis dan kegiatan jemaat.{% endblock %}
+{% block og_description %}Kalender kegiatan GKJ Salatiga {{ year }}: ibadah, hari raya, Sakramen Perjamuan dan persidangan Majelis.{% endblock %}
+{% block og_title %}Kalender Kegiatan {{ year }} — GKJ Salatiga{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div class="container">
+    <h1 class="page-header__title">Kalender Kegiatan {{ year }}</h1>
+    <p class="page-header__sub">Ibadah, hari raya, Sakramen Perjamuan dan persidangan Majelis &middot; minggu dihitung Minggu–Sabtu</p>
+  </div>
+</header>
+
+<section class="section kal-section">
+  <div class="container">
+
+    <div class="kal-bar">
+      {% if year_links|length > 1 %}
+      <nav class="kal-years" aria-label="Pilih tahun">
+        {% for y in year_links %}<a href="{{ y.href }}" class="kal-chip"{% if y.current %} aria-current="true"{% endif %}>{{ y.year }}</a>{% endfor %}
+      </nav>
+      {% endif %}
+      <nav class="kal-views" aria-label="Tampilan">
+        {% for v in views %}<a href="{{ v.href }}"{% if v.current %} aria-current="true"{% endif %}>{{ v.label }}</a>{% endfor %}
+      </nav>
+    </div>
+
+    {% if later_year %}
+    <p class="kal-notice">Kalender {{ year }} belum tersedia. <a href="{{ later_year_href }}">Lihat Kalender {{ later_year }} &rarr;</a></p>
+    {% endif %}
+
+    <!-- Year ribbon: one box per week, coloured by that Sunday's liturgical colour -->
+    <div class="kal-ribbon" aria-label="Pita tahun liturgi {{ year }}: satu kotak per minggu">
+      <div class="kal-ribbon__weeks" style="grid-template-columns: repeat({{ ribbon_cols }}, minmax(0, 1fr));">
+        {% for w in ribbon %}
+        <a href="{{ w.href }}" class="kal-seg{% if w.outline %} kal-seg--outline{% endif %}{% if w.today %} kal-seg--today{% endif %}"
+           style="background: {{ w.color }};" title="{{ w.title }}" aria-label="{{ w.title }}"{% if w.current %} aria-current="true"{% endif %}>
+          {% if w.sakramen %}<i></i>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      <div class="kal-ribbon__months" style="grid-template-columns: repeat({{ ribbon_cols }}, minmax(0, 1fr));">
+        {% for mo in ribbon_months %}<span style="grid-column: {{ mo.col }} / span 4;">{{ mo.name }}</span>{% endfor %}
+      </div>
+      <div class="kal-legend">
+        {% for label, color in legend %}<span><span class="kal-swatch" style="background: {{ color }};"></span>{{ label }}</span>{% endfor %}
+        <span><span class="kal-dot"></span>Sakramen Perjamuan</span>
+      </div>
+    </div>
+
+    <div class="kal-layout">
+      <aside class="kal-side">
+        <div class="kal-box kal-cal">
+          <div class="kal-cal__nav">
+            <a href="{{ prev_month }}" class="kal-icon" aria-label="Bulan sebelumnya">&lsaquo;</a>
+            <strong>{{ month_name }} {{ year }}</strong>
+            <a href="{{ next_month }}" class="kal-icon" aria-label="Bulan berikutnya">&rsaquo;</a>
+          </div>
+          <div class="kal-cal__dow"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+          {% for row in mini %}
+          <a href="{{ row.href }}" class="kal-cal__row"{% if row.current %} aria-current="true"{% endif %}>
+            {% for d in row.days %}
+            <span class="kal-cal__day{% if d.out %} kal-cal__day--out{% endif %}{% if d.today %} kal-cal__day--today{% endif %}">{{ d.day }}<i{% if d.dot %} style="background: {{ d.dot }};"{% else %} class="kal-cal__nodot"{% endif %}></i></span>
+            {% endfor %}
+          </a>
+          {% endfor %}
+          {% if not is_this_week %}<a href="{{ today_href }}" class="kal-today-link">Kembali ke minggu ini</a>{% endif %}
+        </div>
+        <div class="kal-box">
+          <p class="kal-box__label">Tampilkan</p>
+          <div class="kal-filters">
+            {% for fl in filters %}<a href="{{ fl.href }}" class="kal-chip"{% if fl.current %} aria-current="true"{% endif %}>{{ fl.label }}</a>{% endfor %}
+          </div>
+        </div>
+      </aside>
+
+      <div class="kal-main">
+        {% if tampilan != 'tahun' %}
+        <nav class="kal-months" aria-label="Pilih bulan">
+          {% for mc in month_chips %}<a href="{{ mc.href }}" class="kal-chip"{% if mc.current %} aria-current="true"{% endif %}>{{ mc.name }}</a>{% endfor %}
+        </nav>
+        <nav class="kal-weeks" aria-label="Pilih minggu">
+          {% for c in chips %}
+          <a href="{{ c.href }}" class="kal-week-chip"{% if c.current %} aria-current="true"{% endif %}>
+            <b>{% if c.color %}<span class="kal-swatch" style="background: {{ c.color }};"></span>{% endif %}{{ c.date }}</b>
+            <small>{% if c.label %}{{ c.label }}{% else %}&nbsp;{% endif %}</small>
+          </a>
+          {% endfor %}
+        </nav>
+        {% endif %}
+
+        {% if tampilan == 'minggu' %}
+        <div class="kal-head">
+          <div>
+            {% if week_note %}<p class="kal-head__note">{{ week_note }}</p>{% endif %}
+            <h2 class="kal-head__title">{{ week_title }}</h2>
+            <span class="kal-season">{{ week_tema }}</span>
+          </div>
+          <div class="kal-step">
+            <a href="{{ prev_week }}">&lsaquo; Sebelumnya</a>
+            <a href="{{ next_week }}">Berikutnya &rsaquo;</a>
+          </div>
+        </div>
+        <p class="kal-rutin">Ibadah Minggu rutin: 05.00 &middot; 07.00 &middot; 09.00 (Bahasa Jawa) &middot; 17.00 WIB. <a href="{% url 'website:visit' %}">Jadwal &amp; lokasi</a></p>
+        {% for e in entries %}{% include 'website/_kalender_card.html' %}{% empty %}
+        <div class="kal-empty">Tidak ada kegiatan khusus minggu ini.{% if f == 'semua' %} Ibadah Minggu berjalan seperti biasa.{% endif %}</div>
+        {% endfor %}
+
+        {% elif tampilan == 'bulan' %}
+        <div class="kal-head"><h2 class="kal-head__title">{{ month_name }} {{ year }}</h2></div>
+        <p class="kal-rutin">Ibadah Minggu rutin: 05.00 &middot; 07.00 &middot; 09.00 (Bahasa Jawa) &middot; 17.00 WIB.</p>
+        {% for g in groups %}
+        <h3 class="kal-group"><a href="{{ g.href }}">{{ g.title }}</a>{% if g.label %} &middot; {{ g.label }}{% endif %}</h3>
+        {% for e in g.entries %}{% include 'website/_kalender_card.html' %}{% empty %}
+        <div class="kal-empty kal-empty--small">Tidak ada kegiatan khusus.</div>
+        {% endfor %}
+        {% endfor %}
+
+        {% else %}
+        <div class="kal-head"><h2 class="kal-head__title">Setahun {{ year }}</h2></div>
+        {% for g in groups %}
+        <h3 class="kal-group kal-group--month"><a href="{{ g.href }}">{{ g.title }}</a></h3>
+        {% for e in g.entries %}{% include 'website/_kalender_card.html' %}{% endfor %}
+        {% empty %}
+        <div class="kal-empty">Belum ada kegiatan untuk pilihan ini.</div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

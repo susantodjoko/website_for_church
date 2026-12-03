@@ -59,8 +59,8 @@
   </div>
 </section>
 
-<!-- BACAAN HARI INI + WARTA & LITURGI -->
-{% if bacaan_today or weekly_docs %}
+<!-- BACAAN HARI INI + WARTA & LITURGI + KALENDER MINGGU INI -->
+{% if bacaan_today or weekly_docs or kalender_minggu_ini %}
 <section class="bacaan-today">
   <div class="container">
     {% if bacaan_today %}
@@ -86,6 +86,17 @@
         {% endfor %}
       </span>
       <a href="{% url 'website:warta_list' %}" class="bacaan-today__all">Semua Publikasi &rarr;</a>
+    </div>
+    {% endif %}
+    {% if kalender_minggu_ini %}
+    <div class="bacaan-today__inner">
+      <span class="bacaan-today__label">Kalender Minggu Ini</span>
+      <span class="bacaan-today__refs">
+        {% for item in kalender_minggu_ini %}
+          <a href="{{ item.entry.get_absolute_url }}">{% if item.color %}<span class="kal-swatch" style="background: {{ item.color }}"></span>{% endif %}{{ item.hari }} {{ item.entry.tanggal.day }} {{ item.entry.bulan_pendek }}: {{ item.entry.judul }}</a>{% if not forloop.last %} &middot;{% endif %}
+        {% endfor %}
+      </span>
+      <a href="{% url 'website:kalender' %}" class="bacaan-today__all">Kalender kegiatan &rarr;</a>
     </div>
     {% endif %}
   </div>
@@ -175,23 +186,18 @@
     <h2 class="section__title">Kegiatan Mendatang</h2>
     <div class="card-grid">
       {% for event in upcoming_events %}
-      <div class="card">
-        {% if event.image %}
-          <img src="{{ event.image.url }}" alt="{{ event.title }}" class="card__img">
-        {% endif %}
+      <a href="{{ event.get_absolute_url }}" class="card">
+        <img src="{{ event.gambar.url }}" alt="{{ event.judul }}" class="card__img">
         <div class="card__body">
-          <h3 class="card__title">{{ event.title }}</h3>
-          <p class="card__meta">{{ event.date }} &middot; {{ event.time|time:"H:i" }} &middot; {{ event.location }}</p>
-          <p class="card__text">{{ event.description|plain_text|truncatewords:20 }}</p>
-          {% if event.registration_url %}
-            <a href="{{ event.registration_url }}" class="btn btn--secondary" target="_blank">Register</a>
-          {% endif %}
+          <h3 class="card__title">{{ event.judul }}</h3>
+          <p class="card__meta">{{ event.tanggal_lengkap }}{% if event.waktu %} &middot; {{ event.waktu|time:"H.i" }}{% endif %}{% if event.tempat %} &middot; {{ event.tempat }}{% endif %}</p>
+          {% if event.deskripsi %}<p class="card__text">{{ event.deskripsi|plain_text|truncatewords:20 }}</p>{% endif %}
         </div>
-      </div>
+      </a>
       {% endfor %}
     </div>
     <div class="section__cta">
-      <a href="{% url 'website:event_list' %}" class="btn btn--secondary">Lihat Semua Kegiatan</a>
+      <a href="{% url 'website:kalender' %}" class="btn btn--secondary">Lihat Kalender Kegiatan</a>
     </div>
   </div>
 </section>

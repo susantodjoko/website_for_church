@@ -6,7 +6,9 @@ from django.templatetags.static import static
 from django.utils.safestring import mark_safe
 import json
 from django.db.models import Prefetch, Q
-from .models import HeroSlide, Sermon, Topic, Ministry, ServiceTime, Event, AboutPage, SermonSeries, WartaJemaat, Album, BacaanHarian, TemaBulan
+from .models import HeroSlide, Sermon, Topic, Ministry, ServiceTime, AboutPage, SermonSeries, WartaJemaat, Album, BacaanHarian, TemaBulan, KalenderKegiatan
+from . import kalender as kal
+from urllib.parse import urlencode
 from django.core.paginator import Paginator
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
@@ -22,7 +24,16 @@ def home(request):
     ministries = all_ministries.filter(show_on_home=True)[:6] or all_ministries[:6]
     service_times = ServiceTime.objects.all()
     today = date.today()
-    upcoming_events = Event.objects.filter(is_published=True, date__gte=today)[:3]
+    jkt_today = _jakarta_today()
+    week_start = kal.sunday_of(jkt_today)
+    kalender_minggu_ini = [
+        {'entry': e, 'hari': kal.HARI[e.tanggal.weekday()][:3], 'color': kal.WARNA_CSS.get(e.warna_liturgi, '')}
+        for e in KalenderKegiatan.objects.filter(
+            is_published=True, tanggal__range=(week_start, week_start + timedelta(days=6)))[:4]
+    ]
+    # Special activities with a poster still get cards on the home page
+    upcoming_events = KalenderKegiatan.objects.filter(
+        is_published=True, tanggal__gte=jkt_today).exclude(gambar='')[:3]
     published = WartaJemaat.objects.filter(is_published=True)
     latest_news = published.filter(category='berita')[:3]
     # Newest weekly warta and liturgy, shown as a compact link row
@@ -48,6 +59,7 @@ def home(request):
         'ministry_total': all_ministries.count(),
         'service_times': service_times,
         'upcoming_events': upcoming_events,
+        'kalender_minggu_ini': kalender_minggu_ini,
         'latest_news': latest_news,
         'weekly_docs': weekly_docs,
         'birthdays': birthdays,
@@ -123,18 +135,183 @@ def sermon_detail(request, slug):
     })
 
 
-def event_list(request):
-    today = date.today()
-    events = Event.objects.filter(is_published=True)
+def _published_kegiatan():
     reports = Prefetch(
-        'reports',
+        'laporan',
         queryset=WartaJemaat.objects.filter(is_published=True, category='berita'),
         to_attr='published_reports',
     )
-    return render(request, 'website/events.html', {
-        'events': events.filter(date__gte=today),
-        'past_events': events.filter(date__lt=today).order_by('-date').prefetch_related(reports)[:12],
-    })
+    return KalenderKegiatan.objects.filter(is_published=True).prefetch_related(reports)
+
+
+def _matches(entry, f):
+    if f == 'semua':
+        return True
+    if f == 'minggu':
+        return entry.tanggal.weekday() == 6 and entry.kategori in ('minggu', 'hari_raya')
+    if f == 'sakramen':
+        return entry.ada_sakramen
+    return entry.kategori == f
+
+
+def kalender(request):
+    """Kalender Kegiatan: a year ribbon, a month calendar and one week (Sunday–Saturday)."""
+    today = _jakarta_today()
+    f = request.GET.get('f', 'semua')
+    if f not in dict(kal.FILTERS):
+        f = 'semua'
+    tampilan = request.GET.get('tampilan', 'minggu')
+    if tampilan not in ('minggu', 'bulan', 'tahun'):
+        tampilan = 'minggu'
+    try:
+        chosen = date.fromisoformat(request.GET.get('minggu', ''))
+    except ValueError:
+        chosen = None
+    try:
+        y, m = (int(x) for x in request.GET.get('bulan', '').split('-'))
+        date(y, m, 1)
+    except ValueError:
+        base = chosen or today
+        y, m = base.year, base.month
+    if chosen:
+        week = kal.sunday_of(chosen)
+    else:
+        weeks_here = kal.month_weeks(y, m)
+        this_week = kal.sunday_of(today)
+        week = this_week if this_week in weeks_here else next(
+            (s for s in weeks_here if s.month == m), weeks_here[0])
+
+    def link(**kw):
+        """Query string for this page, keeping the current view and filter; defaults are left out."""
+        params = {'tampilan': tampilan, 'f': f, **kw}
+        if params['tampilan'] == 'minggu':
+            del params['tampilan']
+        if params['f'] == 'semua':
+            del params['f']
+        return '?' + urlencode({k: v for k, v in params.items() if v})
+
+    def bulan_of(s):
+        """Month a week opens in. A week that straddles New Year stays in the year being viewed."""
+        if s + timedelta(days=6) >= date(y, 1, 1) and s <= date(y, 12, 31):
+            s = min(max(s, date(y, 1, 1)), date(y, 12, 31))
+        return f'{s.year}-{s.month:02d}'
+
+    def week_link(s):
+        return link(tampilan='minggu', minggu=s.isoformat(), bulan=bulan_of(s))
+
+    year_weeks = kal.year_weeks(y)
+    start = min(year_weeks[0], week)
+    end = max(year_weeks[-1], week) + timedelta(days=6)
+    by_date = {}
+    for e in _published_kegiatan().filter(tanggal__range=(start, end)):
+        e.bar = kal.WARNA_CSS.get(e.warna_liturgi) or kal.KATEGORI_CSS[e.kategori]
+        by_date.setdefault(e.tanggal, []).append(e)
+
+    def week_entries(s, only_month=None):
+        out = []
+        for i in range(7):
+            d = s + timedelta(days=i)
+            if only_month and (d.year, d.month) != only_month:
+                continue
+            out += [e for e in by_date.get(d, []) if _matches(e, f)]
+        return out
+
+    def sunday_entry(s):
+        return next((e for e in by_date.get(s, []) if e.kategori in ('minggu', 'hari_raya')), None)
+
+    ribbon = []
+    this_sunday = kal.sunday_of(today)
+    for s in year_weeks:
+        sun = sunday_entry(s)
+        warna = sun.warna_liturgi if sun else ''
+        ribbon.append({
+            'href': week_link(s),
+            'color': kal.WARNA_CSS.get(warna, 'transparent'),
+            'outline': warna in ('', 'putih'),
+            'sakramen': any(e.ada_sakramen for i in range(7) for e in by_date.get(s + timedelta(days=i), [])),
+            'current': tampilan == 'minggu' and s == week,
+            'today': s == this_sunday,
+            'title': f'{kal.week_label(s)}' + (f': {sun.judul}' if sun else ''),
+        })
+    ribbon_months = [
+        {'name': kal.BULAN[i][:3], 'col': next(n for n, s in enumerate(year_weeks)
+                                               if s + timedelta(days=6) >= date(y, i + 1, 1)) + 1}
+        for i in range(12)
+    ]
+
+    weeks_in_month = kal.month_weeks(y, m)
+    mini = []
+    for s in weeks_in_month:
+        days = []
+        for i in range(7):
+            d = s + timedelta(days=i)
+            hits = [e for e in by_date.get(d, []) if _matches(e, f)]
+            days.append({'day': d.day, 'out': d.month != m, 'dot': hits[0].bar if hits else '', 'today': d == today})
+        mini.append({'href': week_link(s), 'days': days, 'current': tampilan != 'tahun' and s == week})
+    chips = []
+    for s in weeks_in_month:
+        sun = sunday_entry(s)
+        chips.append({
+            'href': week_link(s), 'current': tampilan == 'minggu' and s == week,
+            'date': f'{s.day} {kal.BULAN[s.month - 1][:3]}',
+            'label': kal.short_label(sun.judul) if sun else '',
+            'color': kal.WARNA_CSS.get(sun.warna_liturgi, '') if sun else '',
+        })
+
+    prev_m = (y - 1, 12) if m == 1 else (y, m - 1)
+    next_m = (y + 1, 1) if m == 12 else (y, m + 1)
+    week_index = (week - this_sunday).days // 7
+    context = {
+        'tampilan': tampilan, 'f': f, 'year': y, 'month_name': kal.BULAN[m - 1],
+        'filters': [{'key': k, 'label': t, 'href': link(f=k, minggu=chosen and week.isoformat(), bulan=f'{y}-{m:02d}'),
+                     'current': k == f} for k, t in kal.FILTERS],
+        'views': [{'key': k, 'label': t, 'current': k == tampilan,
+                   'href': link(tampilan=k, minggu=week.isoformat() if k == 'minggu' else '', bulan=f'{y}-{m:02d}')}
+                  for k, t in (('minggu', 'Per minggu'), ('bulan', 'Sebulan'), ('tahun', 'Setahun'))],
+        'ribbon': ribbon, 'ribbon_cols': len(year_weeks), 'ribbon_months': ribbon_months,
+        'legend': [(label, kal.WARNA_CSS[key]) for key, label in KalenderKegiatan.WARNA_CHOICES if key != 'hitam_ungu'],
+        'mini': mini, 'chips': chips,
+        'month_chips': [{'name': kal.BULAN[i][:3], 'current': i + 1 == m,
+                         'href': link(bulan=f'{y}-{i + 1:02d}')} for i in range(12)],
+        'prev_month': link(bulan=f'{prev_m[0]}-{prev_m[1]:02d}'),
+        'next_month': link(bulan=f'{next_m[0]}-{next_m[1]:02d}'),
+        'today_href': link(),
+        'is_this_week': week == this_sunday,
+        'years': [d.year for d in KalenderKegiatan.objects.filter(is_published=True).dates('tanggal', 'year')],
+    }
+    context['year_links'] = [{'year': yr, 'current': yr == y, 'href': link(bulan=f'{yr}-01')}
+                             for yr in context['years']]
+
+    if tampilan == 'minggu':
+        sun_entries = by_date.get(week, [])
+        context.update({
+            'week_title': kal.week_label(week),
+            'week_tema': kal.tema_minggu(sun_entries, week),
+            'week_note': 'Minggu ini' if week_index == 0 else 'Minggu depan' if week_index == 1 else 'Minggu lalu' if week_index == -1 else '',
+            'entries': week_entries(week),
+            'prev_week': week_link(week - timedelta(days=7)),
+            'next_week': week_link(week + timedelta(days=7)),
+        })
+    elif tampilan == 'bulan':
+        context['groups'] = [
+            {'title': kal.week_label(s), 'href': week_link(s),
+             'label': kal.short_label(sunday_entry(s).judul) if sunday_entry(s) else '',
+             'entries': week_entries(s, only_month=(y, m))}
+            for s in weeks_in_month
+        ]
+    else:
+        context['groups'] = [
+            {'title': kal.BULAN[i], 'href': link(tampilan='bulan', bulan=f'{y}-{i + 1:02d}'),
+             'entries': [e for d in sorted(by_date) if d.year == y and d.month == i + 1
+                         for e in by_date[d] if _matches(e, f)]}
+            for i in range(12)
+        ]
+        context['groups'] = [g for g in context['groups'] if g['entries']]
+    context['has_any'] = any(by_date.get(d) for d in by_date if d.year == y)
+    context['later_year'] = next((yr for yr in context['years'] if yr > y), None) if not context['has_any'] else None
+    if context['later_year']:
+        context['later_year_href'] = link(bulan=f"{context['later_year']}-01")
+    return render(request, 'website/kalender.html', context)
 
 
 def ministry_list(request):
