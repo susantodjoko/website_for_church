@@ -155,17 +155,17 @@ class KalenderKegiatan(models.Model):
     """
     KATEGORI_CHOICES = [
         ('minggu', 'Ibadah Minggu'),
-        ('hari_raya', 'Hari raya & ibadah khusus'),
+        ('hari_raya', 'Hari Raya & Ibadah Khusus'),
         ('persidangan', 'Persidangan Majelis'),
-        ('lainnya', 'Kegiatan lain'),
+        ('lainnya', 'Kegiatan Lain'),
     ]
     WARNA_CHOICES = [
         ('putih', 'Putih'),
         ('hijau', 'Hijau'),
         ('ungu_tua', 'Ungu Tua'),
-        ('ungu_muda', 'Ungu muda'),
+        ('ungu_muda', 'Ungu Muda'),
         ('merah', 'Merah'),
-        ('merah_muda', 'Merah muda'),
+        ('merah_muda', 'Merah Muda'),
         ('hitam', 'Hitam'),
         ('hitam_ungu', 'Hitam / Ungu Tua'),
     ]
