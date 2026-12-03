@@ -50,7 +50,7 @@
     <li><a href="{% url 'website:bacaan' %}"
        class="{% if request.resolver_match.url_name == 'bacaan' %}active{% endif %}">Bacaan</a></li>
     <li><a href="{% url 'website:kalender' %}"
-       class="{% if request.resolver_match.url_name == 'kalender' %}active{% endif %}">Kegiatan</a></li>
+       class="{% if request.resolver_match.url_name == 'kalender' %}active{% endif %}">Kalender</a></li>
     <li><a href="{% url 'website:gallery' %}"
        class="{% if request.resolver_match.url_name == 'gallery' or request.resolver_match.url_name == 'album_detail' %}active{% endif %}">Galeri</a></li>
     <li><a href="{% url 'website:visit' %}"
@@ -105,7 +105,7 @@
         <div class="footer__links">
           <a href="{% url 'website:home' %}">Beranda</a>
           <a href="{% url 'website:sermon_list' %}">Khotbah</a>
-          <a href="{% url 'website:kalender' %}">Kegiatan</a>
+          <a href="{% url 'website:kalender' %}">Kalender</a>
           <a href="{% url 'website:ministry_list' %}">Komisi</a>
           <a href="{% url 'website:about' %}">Tentang</a>
           <a href="{% url 'website:visit' %}">Kunjungi</a>
