@@ -38,7 +38,20 @@
     <div class="hero__bg hero__bg--default"></div>
   {% endif %}
   <div class="hero__overlay"></div>
+  {% if natal %}
+  <div class="natal-sky" aria-hidden="true">
+    <i style="top:18%;left:46%"></i><i style="top:30%;left:55%;animation-delay:1.2s"></i>
+    <i style="top:14%;left:62%;animation-delay:2.1s"></i><i style="top:47%;left:58%;animation-delay:.6s"></i>
+    <i style="top:24%;left:93%;animation-delay:2.8s"></i><i style="top:72%;left:90%;animation-delay:1.7s"></i>
+  </div>
+  <div class="natal-lanterns" aria-hidden="true">
+    <span class="natal-lantern natal-lantern--a"><img src="{% static 'images/natal/bintang.svg' %}" alt=""></span>
+    <span class="natal-lantern natal-lantern--b"><img src="{% static 'images/natal/bintang.svg' %}" alt=""></span>
+    <span class="natal-lantern natal-lantern--c"><img src="{% static 'images/natal/bintang.svg' %}" alt=""></span>
+  </div>
+  {% endif %}
   <div class="container hero__content">
+    {% if natal %}<p class="natal-salam"><svg class="natal-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 7.1 7.4.3-5.8 4.6 2 7.2L12 16.6 5.8 20.7l2-7.2L2 8.9l7.4-.3z"/></svg>{{ natal.salam }}</p>{% endif %}
     <h1 class="hero__headline">
       {% if hero %}{{ hero.headline }}{% else %}Selamat Datang di GKJ Salatiga{% endif %}
     </h1>
@@ -103,6 +116,89 @@
 </section>
 {% endif %}
 </div>
+
+<!-- MASA ADVEN / NATAL: wreath lights one candle per Advent Sunday (views._advent_band) -->
+{% if advent %}
+<section class="advent">
+  <div class="container advent__inner">
+    <div class="advent__wreath">
+      <svg viewBox="0 0 300 300" role="img" aria-label="Lingkaran Adven: {% if advent.is_natal %}semua lilin dan lilin Kristus menyala{% else %}{{ advent.lit }} dari 4 lilin menyala{% endif %}">
+        <ellipse cx="150" cy="268" rx="128" ry="14" fill="#e8dccb"/>
+        <rect x="91" y="112" width="18" height="84" rx="3" fill="#6b4a8c"/>
+        <rect x="191" y="112" width="18" height="84" rx="3" fill="#6b4a8c"/>
+        <line x1="100" y1="112" x2="100" y2="104" stroke="#3a2c20" stroke-width="2"/>
+        <line x1="200" y1="112" x2="200" y2="104" stroke="#3a2c20" stroke-width="2"/>
+        {% if advent.lit >= 1 %}<g class="advent__flame"><circle cx="100" cy="92" r="20" fill="#f6c453" opacity="0.22"/><path d="M100 76 C107 88 106 99 100 101 C94 99 93 88 100 76 Z" fill="#f6c453"/><path d="M100 86 C103 92 102 98 100 99 C98 98 97 92 100 86 Z" fill="#fff3c4"/></g>{% endif %}
+        {% if advent.lit >= 4 %}<g class="advent__flame"><circle cx="200" cy="92" r="20" fill="#f6c453" opacity="0.22"/><path d="M200 76 C207 88 206 99 200 101 C194 99 193 88 200 76 Z" fill="#f6c453"/><path d="M200 86 C203 92 202 98 200 99 C198 98 197 92 200 86 Z" fill="#fff3c4"/></g>{% endif %}
+        <rect x="139" y="92" width="22" height="122" rx="3" fill="#fbf7ee" stroke="#e2d6c3" stroke-width="1.5"/>
+        <line x1="150" y1="92" x2="150" y2="83" stroke="#3a2c20" stroke-width="2"/>
+        {% if advent.is_natal %}<g class="advent__flame"><circle cx="150" cy="70" r="30" fill="#f6c453" opacity="0.25"/><path d="M150 52 C158 65 157 78 150 81 C143 78 142 65 150 52 Z" fill="#f6c453"/><path d="M150 63 C153 70 152 77 150 79 C148 77 147 70 150 63 Z" fill="#fff3c4"/></g>{% endif %}
+        <ellipse cx="150" cy="222" rx="122" ry="40" fill="none" stroke="#2f5a3a" stroke-width="30"/>
+        <ellipse cx="150" cy="222" rx="122" ry="40" fill="none" stroke="#3f7049" stroke-width="16" stroke-dasharray="6 10"/>
+        <g fill="#4e8a5a">
+          <ellipse cx="272" cy="222" rx="13" ry="5" transform="rotate(90 272 222)"/>
+          <ellipse cx="268" cy="232" rx="13" ry="5" transform="rotate(129 268 232)"/>
+          <ellipse cx="256" cy="242" rx="13" ry="5" transform="rotate(150 256 242)"/>
+          <ellipse cx="236" cy="250" rx="13" ry="5" transform="rotate(162 236 250)"/>
+          <ellipse cx="211" cy="257" rx="13" ry="5" transform="rotate(169 211 257)"/>
+          <ellipse cx="182" cy="261" rx="13" ry="5" transform="rotate(175 182 261)"/>
+          <ellipse cx="150" cy="262" rx="13" ry="5" transform="rotate(180 150 262)"/>
+          <ellipse cx="118" cy="261" rx="13" ry="5" transform="rotate(-175 118 261)"/>
+          <ellipse cx="89" cy="257" rx="13" ry="5" transform="rotate(-169 89 257)"/>
+          <ellipse cx="64" cy="250" rx="13" ry="5" transform="rotate(-162 64 250)"/>
+          <ellipse cx="44" cy="242" rx="13" ry="5" transform="rotate(-150 44 242)"/>
+          <ellipse cx="32" cy="232" rx="13" ry="5" transform="rotate(-129 32 232)"/>
+          <ellipse cx="28" cy="222" rx="13" ry="5" transform="rotate(-90 28 222)"/>
+          <ellipse cx="32" cy="212" rx="13" ry="5" transform="rotate(-51 32 212)"/>
+          <ellipse cx="44" cy="202" rx="13" ry="5" transform="rotate(-30 44 202)"/>
+          <ellipse cx="256" cy="202" rx="13" ry="5" transform="rotate(30 256 202)"/>
+          <ellipse cx="268" cy="212" rx="13" ry="5" transform="rotate(51 268 212)"/>
+        </g>
+        <g fill="#b5463c">
+          <circle cx="58" cy="246" r="4.5"/><circle cx="66" cy="250" r="4"/><circle cx="61" cy="254" r="3.5"/>
+          <circle cx="150" cy="259" r="4.5"/><circle cx="158" cy="262" r="4"/><circle cx="143" cy="263" r="3.5"/>
+          <circle cx="244" cy="246" r="4.5"/><circle cx="236" cy="250" r="4"/><circle cx="242" cy="254" r="3.5"/>
+          <circle cx="36" cy="214" r="4"/><circle cx="264" cy="214" r="4"/>
+        </g>
+        <rect x="56" y="140" width="20" height="96" rx="3" fill="#6b4a8c"/>
+        <rect x="224" y="140" width="20" height="96" rx="3" fill="#d98aa8"/>
+        <line x1="66" y1="140" x2="66" y2="131" stroke="#3a2c20" stroke-width="2"/>
+        <line x1="234" y1="140" x2="234" y2="131" stroke="#3a2c20" stroke-width="2"/>
+        {% if advent.lit >= 2 %}<g class="advent__flame"><circle cx="66" cy="119" r="22" fill="#f6c453" opacity="0.22"/><path d="M66 102 C74 115 73 126 66 128 C59 126 58 115 66 102 Z" fill="#f6c453"/><path d="M66 113 C69 119 68 125 66 126 C64 125 63 119 66 113 Z" fill="#fff3c4"/></g>{% endif %}
+        {% if advent.lit >= 3 %}<g class="advent__flame"><circle cx="234" cy="119" r="22" fill="#f6c453" opacity="0.22"/><path d="M234 102 C242 115 241 126 234 128 C227 126 226 115 234 102 Z" fill="#f6c453"/><path d="M234 113 C237 119 236 125 234 126 C232 125 231 119 234 113 Z" fill="#fff3c4"/></g>{% endif %}
+      </svg>
+    </div>
+
+    <div class="advent__text">
+      <p class="advent__label{% if advent.is_natal %} advent__label--natal{% endif %}">{{ advent.label }}</p>
+      <h2 class="advent__title">{{ advent.heading }}</h2>
+      <p class="advent__date">{{ advent.date_line }}{% if advent.tema %} &middot; Tema: <em>{{ advent.tema }}</em>{% endif %}</p>
+      {% if advent.readings %}
+      <p class="advent__readings">
+        {% for label, refs in advent.readings %}{% with ref=refs.0 %}<a href="{{ ref.1 }}" target="_blank" rel="noopener">{{ ref.0 }}</a>{% if not forloop.last %} &middot; {% endif %}{% endwith %}{% endfor %}
+      </p>
+      {% endif %}
+      <ol class="advent__weeks">
+        {% for w in advent.weeks %}
+        <li class="advent__week{% if w.current %} advent__week--current{% endif %}">
+          <b><span class="advent__dot{% if w.rose %} advent__dot--rose{% endif %}"></span>{{ w.label }}</b>
+          <small>{{ w.date }}{% if w.current %} &middot; kini{% endif %}</small>
+        </li>
+        {% endfor %}
+        <li class="advent__week advent__week--natal">
+          <b><svg class="natal-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 7.1 7.4.3-5.8 4.6 2 7.2L12 16.6 5.8 20.7l2-7.2L2 8.9l7.4-.3z"/></svg>Natal</b>
+          <small>{{ advent.natal_date }}{% if advent.countdown %} &middot; {{ advent.countdown }}{% endif %}</small>
+        </li>
+      </ol>
+      <p class="advent__links">
+        <a href="{{ advent.bacaan_url }}">Bacaan minggu ini &rarr;</a>
+        <a href="{% url 'website:kalender' %}">Kalender kegiatan &rarr;</a>
+      </p>
+      {% if advent.tema_bulan %}<p class="advent__month">Tema {{ advent.bulan_nama }}: {{ advent.tema_bulan.tema }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
 
 <!-- FEATURED SERMONS -->
 {% if featured_sermons %}

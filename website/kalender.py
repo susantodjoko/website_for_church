@@ -89,11 +89,17 @@ def easter(year):
     return date(year, month, day)
 
 
+def advent_sundays(year):
+    """The four Sundays of Advent before Christmas of `year`."""
+    advent_4 = sunday_of(date(year, 12, 24))
+    return [advent_4 - timedelta(days=7 * (3 - i)) for i in range(4)]
+
+
 def masa(d):
     """Name of the liturgical season that d falls in."""
     y = d.year
     christmas = date(y, 12, 25)
-    advent_1 = sunday_of(christmas - timedelta(days=1)) - timedelta(days=21)
+    advent_1 = advent_sundays(y)[0]
     e = easter(y)
     ash_wednesday = e - timedelta(days=46)
     pentecost = e + timedelta(days=49)

@@ -1091,3 +1091,124 @@ ul { list-style: none; }
   .kal-card { grid-template-columns: 50px minmax(0, 1fr); gap: 0.6rem; }
   .kal-card__date b { font-size: 1.45rem; }
 }
+
+/* ===========================
+   MUSIM NATAL (1 Des – 6 Jan, see context_processors.musim_natal)
+   =========================== */
+.musim-natal { --natal-gold: #d9b45a; --natal-red: #b5463c; --natal-green: #4e7a55; }
+.natal-star { width: 0.9em; height: 0.9em; fill: var(--natal-gold); filter: drop-shadow(0 0 4px rgba(217, 180, 90, 0.7)); flex-shrink: 0; }
+.navbar__logo .natal-star { margin-left: 0.1rem; }
+
+/* A string of warm lights hanging under the menu bar (one 240px tile, repeated) */
+.musim-natal .navbar::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(100% - 6px);
+  height: 40px;
+  z-index: -1; /* above the bar's own background, below the opened mobile menu */
+  pointer-events: none;
+  background: url("../images/natal/lampu.svg") 0 0 / 240px 40px repeat-x;
+}
+
+/* Home hero: greeting above the headline, a few quiet stars, hanging star lanterns */
+.musim-natal .hero__overlay { background: radial-gradient(circle at 80% 28%, rgba(217, 180, 90, 0.18), rgba(217, 180, 90, 0) 42%), rgba(0, 0, 0, 0.55); }
+.natal-salam {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  margin-bottom: var(--space-sm);
+  padding: 0.35rem 1rem;
+  border: 1px solid rgba(217, 180, 90, 0.6);
+  border-radius: 999px;
+  background: rgba(45, 36, 25, 0.5);
+  color: #f3e3b8;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+}
+.natal-sky { position: absolute; inset: 0; pointer-events: none; }
+.natal-sky i {
+  position: absolute;
+  width: 3px; height: 3px; border-radius: 50%;
+  background: #fff3d1;
+  box-shadow: 0 0 8px 2px rgba(255, 236, 180, 0.45);
+  opacity: 0.5;
+  animation: natal-twinkle 5s ease-in-out infinite;
+}
+@keyframes natal-twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.9; } }
+
+.natal-lanterns { position: absolute; top: 0; right: 7%; width: 380px; height: 100%; pointer-events: none; }
+.natal-lantern {
+  position: absolute; top: 0;
+  display: flex; flex-direction: column; align-items: center;
+  width: var(--size); margin-left: calc(var(--size) / -2);
+  transform-origin: 50% 0;
+  animation: natal-sway 7s ease-in-out infinite alternate;
+}
+.natal-lantern::before { content: ""; width: 1px; height: var(--len); background: rgba(217, 180, 90, 0.55); }
+.natal-lantern img { width: var(--size); height: auto; margin-top: calc(var(--size) * -0.22); }
+.natal-lantern--a { left: 40px; --len: 150px; --size: 100px; }
+.natal-lantern--b { left: 190px; --len: 250px; --size: 140px; animation-delay: -2.5s; }
+.natal-lantern--c { left: 320px; --len: 110px; --size: 70px; animation-delay: -5s; }
+@keyframes natal-sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+
+/* Inner pages: one small hanging star at the right of the page header */
+.musim-natal .page-header { position: relative; overflow: hidden; }
+.musim-natal .page-header::before {
+  content: ""; position: absolute; top: 0; right: 10%;
+  width: 1px; height: calc(var(--nav-height) + 70px);
+  background: rgba(217, 180, 90, 0.55);
+}
+.musim-natal .page-header::after {
+  content: ""; position: absolute; right: calc(10% - 34px);
+  top: calc(var(--nav-height) + 56px);
+  width: 68px; height: 88px;
+  background: url("../images/natal/bintang.svg") center / contain no-repeat;
+}
+
+/* Kalender: Christmas Day card gets a quiet gold frame */
+.kal-card--natal { border-color: #d9b45a; background: #fbf5e6; }
+.kal-card--natal .kal-card__title::before { content: "\2605"; color: #c9a043; margin-right: 0.4rem; }
+
+/* Home: Masa Adven / Natal band with the Advent wreath */
+.advent { padding: var(--space-xl) 0; background: var(--color-white); }
+.advent__inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; align-items: center; max-width: 1100px; }
+.advent__wreath { background: #F7F1E8; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.75rem; display: flex; justify-content: center; }
+.advent__wreath svg { width: 100%; max-width: 380px; height: auto; }
+.advent__text { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.advent__label { font-size: 0.95rem; font-weight: 600; color: #6b4a8c; }
+.advent__label--natal { color: #8a6a24; }
+.advent__title { font-family: var(--font-serif); font-size: clamp(1.9rem, 3.4vw, 2.5rem); line-height: 1.15; }
+.advent__date { font-size: 1.1rem; color: #5c4b3b; }
+.advent__date em { font-family: var(--font-serif); }
+.advent__readings a, .advent__links a { color: var(--color-primary); }
+.advent__readings a:hover, .advent__links a:hover { text-decoration: underline; }
+.advent__weeks { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+.advent__week { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0.6rem 0.75rem; display: flex; flex-direction: column; gap: 0.1rem; }
+.advent__week b { display: flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; }
+.advent__week small { font-size: 0.8rem; color: var(--color-text-muted); }
+.advent__week--current { border: 2px solid #6b4a8c; padding: calc(0.6rem - 1px) calc(0.75rem - 1px); }
+.advent__week--current small { color: #6b4a8c; font-weight: 600; }
+.advent__week--natal { border-color: #d9b45a; background: #fbf3df; }
+.advent__week--natal small { color: #7a5a1c; }
+.advent__dot { width: 9px; height: 9px; border-radius: 50%; background: #6b4a8c; flex-shrink: 0; }
+.advent__dot--rose { background: #d98aa8; }
+.advent__links { display: flex; flex-wrap: wrap; gap: 1.25rem; font-weight: 600; }
+.advent__month { font-size: 0.9rem; color: var(--color-text-muted); }
+
+@media (max-width: 800px) {
+  .advent__inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .advent__wreath svg { max-width: 300px; }
+  .advent__weeks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .natal-salam { font-size: 0.9rem; }
+  .natal-sky i:nth-child(n+4) { display: none; }
+  .natal-lanterns { right: 4%; width: 150px; }
+  .natal-lantern--a { left: 40px; --len: 60px; --size: 56px; }
+  .natal-lantern--b { display: none; }
+  .natal-lantern--c { left: 118px; --len: 30px; --size: 40px; }
+  .musim-natal .page-header::before, .musim-natal .page-header::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .natal-sky i, .natal-lantern { animation: none; }
+  .natal-sky i { opacity: 0.6; }
+}

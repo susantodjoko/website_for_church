@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 40" width="240" height="40">
+  <!-- One tile of the string of lights under the menu bar; repeats horizontally -->
+  <path d="M0 6 Q40 26 80 6 Q120 26 160 6 Q200 26 240 6" fill="none" stroke="#5a4632" stroke-width="1.2"/>
+  <circle cx="40" cy="23" r="9" fill="#e7c36d" opacity="0.22"/><ellipse cx="40" cy="23" rx="3.6" ry="5" fill="#f2cf73"/>
+  <circle cx="120" cy="23" r="9" fill="#d65a4a" opacity="0.2"/><ellipse cx="120" cy="23" rx="3.6" ry="5" fill="#e0675a"/>
+  <circle cx="200" cy="23" r="9" fill="#6fae7c" opacity="0.2"/><ellipse cx="200" cy="23" rx="3.6" ry="5" fill="#7fbf8b"/>
+</svg>

@@ -10,6 +10,7 @@ from .models import HeroSlide, Sermon, Topic, Ministry, ServiceTime, AboutPage, 
 from . import kalender as kal
 from urllib.parse import urlencode
 from django.core.paginator import Paginator
+from django.urls import reverse
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 from django.utils import timezone
@@ -31,6 +32,11 @@ def home(request):
         for e in KalenderKegiatan.objects.filter(
             is_published=True, tanggal__range=(week_start, week_start + timedelta(days=6)))[:4]
     ]
+    advent = _advent_band(jkt_today)
+    if request.GET.get('natal') == '1' and not advent:
+        advent = _advent_band(date(jkt_today.year, 12, 8))  # preview outside the season
+    elif request.GET.get('natal') == '0':
+        advent = None
     # Special activities with a poster still get cards on the home page
     upcoming_events = KalenderKegiatan.objects.filter(
         is_published=True, tanggal__gte=jkt_today).exclude(gambar='')[:3]
@@ -60,12 +66,56 @@ def home(request):
         'service_times': service_times,
         'upcoming_events': upcoming_events,
         'kalender_minggu_ini': kalender_minggu_ini,
+        'advent': advent,
         'latest_news': latest_news,
         'weekly_docs': weekly_docs,
         'birthdays': birthdays,
         'bacaan_today': BacaanHarian.objects.filter(tanggal=_jakarta_today()),
         'church_json_ld': _church_json_ld(service_times),
     })
+
+
+LILIN_KE = ['', 'pertama', 'kedua', 'ketiga', 'keempat']
+
+
+def _advent_band(today):
+    """Home-page Advent wreath: one more candle each Advent Sunday, all of them
+    (and the Christ candle) from Christmas to Epifani. None outside that season."""
+    from .context_processors import natal_greeting
+    if not natal_greeting(today):
+        return None
+    year = today.year if today.month == 12 else today.year - 1
+    sundays = kal.advent_sundays(year)
+    christmas = date(year, 12, 25)
+    is_natal = today >= christmas
+    lit = 4 if is_natal else sum(1 for s in sundays if s <= today)
+    featured = christmas if is_natal else max([s for s in sundays if s <= today] or sundays[:1])
+    entry = BacaanHarian.objects.filter(tanggal=featured).order_by('urutan').first()
+    tema_bulan = TemaBulan.objects.filter(tahun=featured.year, bulan=featured.month).first()
+    days_left = (christmas - today).days
+    weeks = [
+        {'label': f'Adven {"I II III IV".split()[i]}', 'date': f'{s.day} {BULAN[s.month - 1][:3]}',
+         'rose': i == 2, 'current': not is_natal and s == featured}
+        for i, s in enumerate(sundays)
+    ]
+    return {
+        'is_natal': is_natal,
+        'lit': lit,
+        'label': ('Natal · semua lilin menyala' if is_natal
+                  else f'Masa Adven · lilin {LILIN_KE[lit]} menyala' if lit else 'Masa Adven'),
+        'heading': 'Kristus Lahir bagi Kita' if is_natal else (
+            entry.keterangan if entry and entry.keterangan else weeks[0]['label'].replace('Adven', 'Minggu Adven')),
+        'date_line': (f'{HARI[featured.weekday()]}, ' if is_natal else '')
+                     + f'{featured.day} {BULAN[featured.month - 1]} {featured.year}',
+        'tema': entry.tema if entry else '',
+        'readings': entry.readings() if entry else [],
+        'weeks': weeks,
+        'natal_date': f'25 {BULAN[11][:3]}',
+        'countdown': f'{days_left} hari lagi' if days_left > 0 else 'hari ini' if days_left == 0 else '',
+        'tema_bulan': tema_bulan,
+        'bulan_nama': BULAN[featured.month - 1],
+        'bacaan_url': f"{reverse('website:bacaan')}?minggu={featured.isoformat()}",
+    }
 
 
 def _church_json_ld(service_times):

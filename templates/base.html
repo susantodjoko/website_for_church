@@ -25,17 +25,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2026-12-03a">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2026-12-08b">
   {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body{% if natal %} class="musim-natal"{% endif %}>
 
   <nav class="navbar" id="navbar">
     <div class="container navbar__inner">
       <a href="{% url 'website:home' %}" class="navbar__logo">
         <img src="{% static 'images/logo.png' %}" alt="GKJ Salatiga" class="navbar__logo-img">
         GKJ Salatiga
+        {% if natal %}<svg class="natal-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 7.1 7.4.3-5.8 4.6 2 7.2L12 16.6 5.8 20.7l2-7.2L2 8.9l7.4-.3z"/></svg>{% endif %}
       </a>
 
       <button class="navbar__toggle" id="navToggle" aria-label="Toggle menu">

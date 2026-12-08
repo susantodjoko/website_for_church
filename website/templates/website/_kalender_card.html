@@ -1,4 +1,4 @@
-{% load safe_html %}<article class="kal-card{% if e.warna_liturgi == 'putih' %} kal-card--putih{% endif %}" style="--kal-bar: {{ e.bar }};" id="k{{ e.pk }}">
+{% load safe_html %}<article class="kal-card{% if e.warna_liturgi == 'putih' %} kal-card--putih{% endif %}{% if natal and e.tanggal.month == 12 and e.tanggal.day == 25 %} kal-card--natal{% endif %}" style="--kal-bar: {{ e.bar }};" id="k{{ e.pk }}">
   <div class="kal-card__date">
     <small>{{ e.hari }}</small>
     <b>{{ e.tanggal.day }}</b>

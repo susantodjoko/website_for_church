@@ -83,6 +83,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "website.context_processors.service_times",
                 "website.context_processors.seo",
+                "website.context_processors.musim_natal",
             ],
         },
     },
